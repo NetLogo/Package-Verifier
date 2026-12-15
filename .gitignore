@@ -1,0 +1,5 @@
+.vscode
+.bsp
+target
+node_modules
+build
