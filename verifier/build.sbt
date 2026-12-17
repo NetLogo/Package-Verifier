@@ -14,7 +14,7 @@ Compile / scalaSource := baseDirectory.value / "src" / "main"
 resolvers += "netlogo" at "https://dl.cloudsmith.io/public/netlogo/netlogo/maven/"
 
 libraryDependencies ++= Seq(
-  "org.nlogo" % "netlogo" % "7.1.0-alpha1-d3aa947"
+  "org.nlogo" % "netlogo" % "7.1.0-alpha1-7599e45"
     exclude("org.jogamp.jogl",    "jogl-all")
     exclude("org.jogamp.gluegen", "gluegen-rt")
 )

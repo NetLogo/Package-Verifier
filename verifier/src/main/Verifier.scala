@@ -4,10 +4,10 @@ import java.io.{ File, InputStream }
 import java.nio.file.{ Files, Path }
 import java.util.zip.ZipFile
 
-import org.nlogo.api.PackageVerifier
+import org.nlogo.api.{ PackageVerifier, VerifyException, VerifyResult }
 import org.nlogo.headless.HeadlessWorkspace
 
-import scala.util.{ Failure, Success }
+import scala.util.{ Failure, Success, Try }
 
 object Verifier {
   def main(args: Array[String]): Unit = {
@@ -42,25 +42,25 @@ object Verifier {
 
     new File(args(0)).delete()
 
-    PackageVerifier.verify(unzipped, HeadlessWorkspace.newInstance.getCompilationEnvironment) match {
-      case Success(_) =>
-        val lock: Path = unzipped.resolve("lockfile.json")
-
-        if (Files.isRegularFile(lock)) {
-          println(Files.readString(lock))
-        } else {
-          System.err.println("""|Package is not formatted correctly. Make sure to run the verification and bundling
-                                |process in NetLogo Desktop before submitting the package."""
-                               .stripMargin.replace("\n", " "))
-        }
-
-      case Failure(ex) =>
-        System.err.println(ex.getMessage)
-    }
+    val result: Try[VerifyResult] =
+      PackageVerifier.verify(unzipped, HeadlessWorkspace.newInstance.getCompilationEnvironment)
 
     deleteRecursive(root.toFile)
 
-    System.exit(0)
+    result match {
+      case Success(VerifyResult(lock, _)) =>
+        println(lock)
+
+        System.exit(0)
+
+      case Failure(ex: VerifyException) =>
+        System.err.println(ex.getMessage)
+        System.exit(0)
+
+      case Failure(ex) =>
+        System.err.println(ex.getMessage)
+        System.exit(1)
+    }
   }
 
   private def deleteRecursive(file: File): Unit = {
