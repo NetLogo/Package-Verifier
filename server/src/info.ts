@@ -5,7 +5,7 @@ export interface PackageInfo {
 }
 
 export function getInfo(body: any, file: Express.Multer.File | undefined): PackageInfo | undefined {
-  if (!file) {
+  if (!file || file.mimetype != "application/zip") {
     return undefined;
   }
 

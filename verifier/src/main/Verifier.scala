@@ -1,7 +1,7 @@
 package org.nlogo.verifier
 
 import java.io.{ File, InputStream }
-import java.nio.file.{ Files, Path }
+import java.nio.file.{ Files, Path, Paths }
 import java.util.zip.ZipFile
 
 import org.nlogo.api.{ PackageVerifier, VerifyException, VerifyResult }
@@ -18,7 +18,8 @@ object Verifier {
       override def uncaughtException(thread: Thread, ex: Throwable): Unit = {
         deleteRecursive(root.toFile)
 
-        System.err.println(ex)
+        error(ex, args(2))
+
         System.exit(1)
       }
     })
@@ -54,11 +55,13 @@ object Verifier {
         System.exit(0)
 
       case Failure(ex: VerifyException) =>
-        System.err.println(ex.getMessage)
+        error(ex, args(2))
+
         System.exit(0)
 
       case Failure(ex) =>
-        System.err.println(ex.getMessage)
+        error(ex, args(2))
+
         System.exit(1)
     }
   }
@@ -68,5 +71,12 @@ object Verifier {
       Option(file.listFiles).foreach(_.foreach(deleteRecursive))
 
     file.delete()
+  }
+
+  private def error(ex: Throwable, uuid: String): Unit = {
+    val path: Path = Paths.get("errors", s"$uuid.txt")
+
+    Files.createDirectories(path.getParent)
+    Files.writeString(path, ex.getMessage)
   }
 }
